@@ -101,7 +101,12 @@ def speak_text(text):
 st.set_page_config(page_title="LegalGPT with Voice", layout="wide")
 st.title("⚖️ LegalGPT – Voice-Powered AI Legal Assistant")
 
-model = SentenceTransformer('all-MiniLM-L6-v2')
+# Load the model once and share it across reruns and sessions
+@st.cache_resource(show_spinner="Loading embedding model...")
+def load_model():
+    return SentenceTransformer('all-MiniLM-L6-v2', device="cpu")
+
+model = load_model()
 
 tab1, tab2 = st.tabs(["📑 Single Document", "🆚 Compare Documents"])
 
