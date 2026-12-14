@@ -68,6 +68,17 @@ streamlit run app.py
 
 The app opens at `http://localhost:8501`. The repository also includes a Dev Container configuration for GitHub Codespaces.
 
+### Deploy on Streamlit Community Cloud
+
+1. Create an app from this repository with `app.py` as the main file, and choose Python 3.10 in the advanced settings.
+2. Add your key under **Settings → Secrets**:
+
+```toml
+OPENROUTER_API_KEY = "your-key"
+```
+
+The first load can take a while, as the embedding model has to download.
+
 ## Usage
 
 **Single Document tab**
@@ -96,6 +107,8 @@ LegalGPT/
 - Comparison uses only the first 3,000 characters of each document.
 - Scanned (image-only) PDFs are not supported, as there is no OCR.
 - Voice recognition is English only. Live recording needs `localhost` or HTTPS.
+- Spoken playback reads the original answer in an English voice, not the translation.
+- Translation and both voice features rely on free Google services, so they need internet access and can occasionally fail.
 - Document text excerpts are sent to OpenRouter, so avoid uploading confidential files.
 
 ## Disclaimer
