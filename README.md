@@ -1,11 +1,11 @@
 # ⚖️ LegalGPT
 
-A voice-enabled AI legal assistant built with Streamlit. Upload a legal PDF, ask questions about it by text or audio, translate the answers, or compare two contracts.
+A voice-enabled AI legal assistant built with Streamlit. Upload a legal PDF, ask questions about it by text or voice, translate the answers, or compare two contracts.
 
 ## Features
 
 - **Document Q&A:** retrieval-augmented answers based on the uploaded PDF
-- **Voice questions:** upload a WAV recording and it is transcribed to text
+- **Voice questions:** record with your microphone or upload a WAV file, and it is transcribed to text
 - **Spoken answers:** play the answer back as audio
 - **Translation:** Hindi, Tamil, Telugu, Marathi, Bengali, French, German and Spanish
 - **Contract comparison:** AI comparison of two PDFs
@@ -30,7 +30,7 @@ question (typed or transcribed) → top 3 chunks ──────┘
 | Chunking | LangChain `RecursiveCharacterTextSplitter` (500 characters, 50 overlap) |
 | Embeddings | Sentence Transformers `all-MiniLM-L6-v2` |
 | Vector search | FAISS (`IndexFlatL2`) |
-| LLM | Mistral Small 3.2 24B Instruct via OpenRouter |
+| LLM | OpenRouter free models router (`openrouter/free`) |
 | Speech to text | SpeechRecognition (Google Web Speech API) |
 | Text to speech | gTTS |
 | Translation | googletrans |
@@ -58,7 +58,7 @@ pip install -r requirements.txt
 export OPENROUTER_API_KEY="your-key"          # Windows PowerShell: $env:OPENROUTER_API_KEY="your-key"
 ```
 
-> **Note:** the app uses `mistralai/mistral-small-3.2-24b-instruct`, a paid model, so your OpenRouter account needs credits. To use a different model, change it in `ask_llm()`.
+> **Note:** the app uses `openrouter/free`, which costs nothing and picks an available free model for each request, so answer quality can vary. Free models have daily request limits and providers may log prompts, so avoid confidential documents. To use a different model, change it in `fetch_answer()`.
 
 ### Run
 
@@ -73,7 +73,7 @@ The app opens at `http://localhost:8501`. The repository also includes a Dev Con
 **Single Document tab**
 
 1. Upload a legal PDF.
-2. Type a question, or upload a WAV recording of it.
+2. Type a question, record it with the microphone (allow browser access), or upload a WAV file. A recording or file takes priority over typed text, so clear it to type a new question.
 3. Read the answer, then optionally play or translate it.
 
 **Compare Documents tab**
@@ -95,7 +95,7 @@ LegalGPT/
 
 - Comparison uses only the first 3,000 characters of each document.
 - Scanned (image-only) PDFs are not supported, as there is no OCR.
-- Voice input accepts uploaded WAV files only, not live microphone recording.
+- Voice recognition is English only. Live recording needs `localhost` or HTTPS.
 - Document text excerpts are sent to OpenRouter, so avoid uploading confidential files.
 
 ## Disclaimer

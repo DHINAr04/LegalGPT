@@ -8,7 +8,6 @@ import faiss
 import numpy as np
 from googletrans import Translator
 import speech_recognition as sr
-import tempfile
 from gtts import gTTS
 from io import BytesIO
 
@@ -40,28 +39,33 @@ def search_index(query, index, chunks, model):
     return "\n".join([chunks[i] for i in I[0]])
 
 # 💬 Call OpenRouter LLM
-def ask_llm(context, question):
-    prompt = f"Context:\n{context}\n\nQuestion:\n{question}\n\nAnswer:"
+# Cached so Streamlit reruns don't call the model again. Errors are raised, so they are not cached.
+@st.cache_data(show_spinner="Thinking...")
+def fetch_answer(prompt):
     headers = {
         "Authorization": f"Bearer {OPENROUTER_API_KEY}",
         "HTTP-Referer": "https://your-app-name.streamlit.app",
         "X-Title": "LegalGPT"
     }
     data = {
-        "model": "mistralai/mistral-small-3.2-24b-instruct",
+        "model": "openrouter/free",
         "messages": [
             {"role": "system", "content": "You are a legal assistant."},
             {"role": "user", "content": prompt}
         ]
     }
+    response = requests.post("https://openrouter.ai/api/v1/chat/completions",
+                             headers=headers, json=data, timeout=120)
+    if response.status_code != 200:
+        raise RuntimeError(f"API error ({response.status_code}): {response.text}")
+    return response.json()['choices'][0]['message']['content'].strip()
+
+def ask_llm(context, question):
+    prompt = f"Context:\n{context}\n\nQuestion:\n{question}\n\nAnswer:"
     try:
-        response = requests.post("https://openrouter.ai/api/v1/chat/completions",
-                                 headers=headers, json=data)
-        if response.status_code != 200:
-            return f"❌ LLM API error ({response.status_code}): {response.text}"
-        return response.json()['choices'][0]['message']['content'].strip()
+        return fetch_answer(prompt)
     except Exception as e:
-        return f"❌ LLM exception: {str(e)}"
+        return f"❌ LLM error: {str(e)}"
 
 # 🌍 Translate
 def translate_text(text, dest_lang_code):
@@ -110,16 +114,19 @@ with tab1:
         embeddings = get_embeddings(chunks, model)
         index = create_faiss_index(embeddings)
 
-        st.markdown("### 🎤 Ask via microphone or type a question:")
+        st.markdown("### 🎤 Ask by voice or type a question:")
 
-        audio_data = st.file_uploader("Upload voice (WAV only)", type=["wav"])
+        recorded_audio = st.audio_input("Record your question")
+        uploaded_audio = st.file_uploader("Or upload a voice file (WAV only)", type=["wav"])
         question = st.text_input("Or type your legal question here:")
 
+        audio_data = recorded_audio or uploaded_audio
         if audio_data:
-            with tempfile.NamedTemporaryFile(delete=False, suffix=".wav") as tmp:
-                tmp.write(audio_data.read())
-                voice_question = transcribe_audio(tmp.name)
-                st.write("🗣️ Transcribed:", voice_question)
+            audio_data.seek(0)
+            voice_question = transcribe_audio(audio_data)
+            st.write("🗣️ Transcribed:", voice_question)
+            # Keep the typed question if transcription failed
+            if not voice_question.startswith("❌"):
                 question = voice_question
 
         if question:
