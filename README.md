@@ -30,7 +30,7 @@ question (typed or transcribed) → top 3 chunks ──────┘
 | Chunking | LangChain `RecursiveCharacterTextSplitter` (500 characters, 50 overlap) |
 | Embeddings | Sentence Transformers `all-MiniLM-L6-v2` |
 | Vector search | FAISS (`IndexFlatL2`) |
-| LLM | Mistral 7B Instruct via OpenRouter |
+| LLM | Mistral Small 3.2 24B Instruct via OpenRouter |
 | Speech to text | SpeechRecognition (Google Web Speech API) |
 | Text to speech | gTTS |
 | Translation | googletrans |
@@ -58,7 +58,7 @@ pip install -r requirements.txt
 export OPENROUTER_API_KEY="your-key"          # Windows PowerShell: $env:OPENROUTER_API_KEY="your-key"
 ```
 
-> **Note:** the model set in `app.py` (`mistralai/mistral-7b-instruct`) is no longer served by OpenRouter. Replace it in `ask_llm()` with a currently available model before running.
+> **Note:** the app uses `mistralai/mistral-small-3.2-24b-instruct`, a paid model, so your OpenRouter account needs credits. To use a different model, change it in `ask_llm()`.
 
 ### Run
 

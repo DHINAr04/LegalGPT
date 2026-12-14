@@ -48,7 +48,7 @@ def ask_llm(context, question):
         "X-Title": "LegalGPT"
     }
     data = {
-        "model": "mistralai/mistral-7b-instruct",
+        "model": "mistralai/mistral-small-3.2-24b-instruct",
         "messages": [
             {"role": "system", "content": "You are a legal assistant."},
             {"role": "user", "content": prompt}
